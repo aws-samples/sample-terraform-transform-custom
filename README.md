@@ -33,8 +33,6 @@ Internet
 [ Amazon RDS ]  private subnets (2 AZs)
 ```
 
-See `docs/3-tier-vpc-webapp.png` for the full architecture diagram.
-
 ## What's in this repo
 
 | Path | Description |
@@ -43,7 +41,6 @@ See `docs/3-tier-vpc-webapp.png` for the full architecture diagram.
 | `after/` | The result produced by the transformation: a thin root module (`main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`), four per-tier child modules under `modules/` (`network`, `alb`, `compute`, `data`), and `moved.tf` with one `moved` block per relocated resource so the plan stays a no-op. |
 | `terraform-flat-to-modular/` | The **AWS Transform custom definition**: a `SKILL.md` describing the transformation in plain language, plus a `references/` folder with worked patterns (`module-structure.md`, `moved-blocks.md`, `refactoring-patterns.md`). |
 | `atx-exec-config.yaml` | Execution config for the run: the `buildCommand` (the `terraform plan` validation gate) and `additionalPlanContext` (org-level modernization intent). |
-| `docs/` | The architecture diagram. |
 
 > The `before/` Terraform **deliberately contains anti-patterns** (a plaintext
 > password, broad egress, an unpinned provider). They are the problems the

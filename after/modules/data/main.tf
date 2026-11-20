@@ -52,6 +52,9 @@ resource "aws_db_instance" "main" {
   vpc_security_group_ids = [aws_security_group.db.id]
   multi_az               = false
   publicly_accessible    = false
+  # Demo-only: skip the final snapshot so `terraform destroy` fully removes the
+  # short-lived walkthrough stack without leaving billable snapshots behind.
+  # For real workloads set this to false so a final snapshot is taken on delete.
   skip_final_snapshot    = true
   apply_immediately      = true
 

@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
-# Secrets & Terraform state  (NEVER commit — contains real account IDs and the
-# plaintext RDS password from the deployed demo stack)
+# Secrets & Terraform state (NEVER commit — state contains account IDs and
+# the demo database password)
 # ---------------------------------------------------------------------------
 *.tfstate
 *.tfstate.*
@@ -25,42 +25,10 @@ terraform.rc
 # provider versions for reproducible runs.
 
 # ---------------------------------------------------------------------------
-# Python virtual environment (used to render the architecture diagram)
-# ---------------------------------------------------------------------------
-.diagrams-venv/
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-
-# ---------------------------------------------------------------------------
-# Editor / OS / tooling cruft
+# Editor / OS cruft
 # ---------------------------------------------------------------------------
 .DS_Store
 **/.DS_Store
 Thumbs.db
 *.swp
 *~
-
-# draw.io autosave backups
-*.bkp
-.$*.drawio.bkp
-
-# Kiro IDE workspace config (local tooling, not part of the sample)
-.kiro/
-
-# ---------------------------------------------------------------------------
-# Internal authoring material — NOT for publication.
-# These contain working notes, draft IDs, a real AWS account ID, and an
-# internal content-quality scan. Remove these lines only after scrubbing the
-# files if you decide to publish them.
-# ---------------------------------------------------------------------------
-KEY-LEARNINGS.md
-REVIEW-RESPONSES.md
-scan-report.json
-scan-report-25jun.json
-# Review-render tooling and intermediates (internal)
-.review-tools/
-blog/terraform-modernization-atx-custom.html
-# PCSR threat model evidence (attach to SIM ticket; not for the public repo)
-threat-model/

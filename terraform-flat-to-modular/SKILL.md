@@ -1,6 +1,6 @@
 ---
 name: terraform-flat-to-modular
-description: Refactor flat, unstructured Terraform configurations into typed, modular, well-structured HCL while preserving the deployed infrastructure. Works across an entire Terraform workspace, whether the configuration lives in one file or many, targeting common anti-patterns: hardcoded values, duplicated resource blocks, missing module boundaries, untyped variables, repeated inline tags, unpinned providers, and plaintext secrets. Produces module boundaries, typed variables, for_each de-duplication, provider default_tags, pinned providers, externalized secrets, and a moved block for every changed resource address so that terraform plan is a no-op.
+description: "Refactor flat, unstructured Terraform configurations into typed, modular, well-structured HCL while preserving the deployed infrastructure. Works across an entire Terraform workspace, whether the configuration lives in one file or many, targeting common anti-patterns: hardcoded values, duplicated resource blocks, missing module boundaries, untyped variables, repeated inline tags, unpinned providers, and plaintext secrets. Produces module boundaries, typed variables, for_each de-duplication, provider default_tags, pinned providers, externalized secrets, and a moved block for every changed resource address so that terraform plan is a no-op."
 ---
 
 # Terraform Flat-to-Modular Modernization
@@ -9,7 +9,9 @@ You are modernizing a flat, organically-grown Terraform configuration into a
 clean, typed, modular structure **without changing the deployed infrastructure**.
 
 Your work is correct only when, after refactoring, `terraform plan` reports
-**"No changes"** against the existing state. The point of this transformation is
+**`0 to add, 0 to change, 0 to destroy`** against the existing state. Lines
+reading `has moved to` are expected: they show state addresses updating without
+any resource changing. The point of this transformation is
 structural and qualitative improvement of the *code*, never a change to the
 running *infrastructure*.
 
@@ -24,18 +26,25 @@ layout that does not match the resources present.
 ## Non-negotiable invariants
 
 1. **Behavior preservation.** Do not add, remove, or change any real
-   infrastructure. The only acceptable `terraform plan` result is "No changes."
-2. **A `moved` block for every changed address.** Whenever you move a resource
+   infrastructure. The only acceptable `terraform plan` result is
+   `0 to add, 0 to change, 0 to destroy`. A plan that also lists `has moved to`
+   lines is correct and complete; do not try to make those lines disappear.
+2. **Change code only.** Never run `terraform apply`, `terraform destroy`,
+   `terraform import`, `terraform state mv`, `terraform state rm`, or
+   `terraform state push`. Every address change is expressed as a `moved` block
+   in code. This transformation reads state through `terraform plan` and never
+   writes it.
+3. **A `moved` block for every changed address.** Whenever you move a resource
    into a module or rename its address (including switching to `for_each`/`count`
    keys), emit a corresponding `moved` block so Terraform updates state instead of
    destroying and recreating. See `references/moved-blocks.md`.
-3. **No secrets in source.** Never leave plaintext credentials in `.tf` files.
+4. **No secrets in source.** Never leave plaintext credentials in `.tf` files.
    Externalize them (input variable marked `sensitive`, or a data source for an
    existing secret). Do not change the secret's value.
-4. **No functional drift in tags, names, or settings.** Preserve every resource's
+5. **No functional drift in tags, names, or settings.** Preserve every resource's
    existing tags, names, and arguments. When introducing `default_tags`, ensure the
    effective set of tags on each resource is unchanged (a no-op plan will catch you).
-5. **Validate continuously.** Run the build/validation command after each
+6. **Validate continuously.** Run the build/validation command after each
    meaningful change, not only at the end. Fix failures before proceeding.
 
 ## Recommended procedure (order matters)
@@ -67,7 +76,8 @@ layout that does not match the resources present.
    tag set per resource is unchanged.
 8. **Externalize secrets** per invariant 3.
 9. **Final validation.** Run the full build/validation command. The transformation
-   is complete only when `terraform plan` reports "No changes."
+   is complete when `terraform plan` reports `0 to add, 0 to change, 0 to destroy`.
+   Do not apply the plan.
 
 ## Handling validation failures
 
