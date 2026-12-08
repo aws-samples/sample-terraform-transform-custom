@@ -33,8 +33,6 @@ Internet
 [ Amazon RDS ]  private subnets (2 AZs)
 ```
 
-See `docs/3-tier-vpc-webapp.png` for the full architecture diagram.
-
 ## What's in this repo
 
 | Path | Description |
@@ -43,7 +41,6 @@ See `docs/3-tier-vpc-webapp.png` for the full architecture diagram.
 | `after/` | The result produced by the transformation: a thin root module (`main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`), four per-tier child modules under `modules/` (`network`, `alb`, `compute`, `data`), and `moved.tf` with one `moved` block per relocated resource so the plan stays a no-op. |
 | `terraform-flat-to-modular/` | The **AWS Transform custom definition**: a `SKILL.md` describing the transformation in plain language, plus a `references/` folder with worked patterns (`module-structure.md`, `moved-blocks.md`, `refactoring-patterns.md`). |
 | `atx-exec-config.yaml` | Execution config for the run: the `buildCommand` (the `terraform plan` validation gate) and `additionalPlanContext` (org-level modernization intent). |
-| `docs/` | The architecture diagram. |
 
 > The `before/` Terraform **deliberately contains anti-patterns** (a plaintext
 > password, broad egress, an unpinned provider). They are the problems the
@@ -71,7 +68,7 @@ address has a correct `moved` block, the plan is a no-op.
 
 - An AWS account and credentials (use a sandbox — the stack creates billable
   resources, including a NAT gateway, an ALB, an RDS instance, and Fargate tasks).
-- [Terraform](https://developer.hashicorp.com/terraform/install) installed.
+- [Terraform](https://developer.hashicorp.com/terraform/install) 1.5 or later, and [`jq`](https://jqlang.github.io/jq/) (the build command uses it to check the plan).
 - The AWS Transform (`atx`) CLI configured, run in a supported AWS Region.
 
 ## Quick start
@@ -100,10 +97,10 @@ transformation's job is to keep it that way.
 ### 2. Execute the Transform to modernize the Terraform
 
 Register the definition in `terraform-flat-to-modular/` as a draft, then run it
-against the deployed configuration in `before/`. The build command (the
-`terraform plan` gate) is passed with `-c`, and `--configuration` supplies the
-organization-level `additionalPlanContext`. Both are also stored in
-`atx-exec-config.yaml` for reference.
+against the deployed configuration in `before/`. `--configuration` supplies
+`atx-exec-config.yaml`, which holds both the build command (the `terraform plan`
+gate, with a `jq` check that fails the build on any real change) and the
+organization-level `additionalPlanContext`.
 
 ```bash
 # Register the definition (folder: terraform-flat-to-modular/) as a draft
@@ -116,7 +113,6 @@ atx custom def save-draft -n terraform-flat-to-modular \
 atx custom def exec -n terraform-flat-to-modular \
   --tv <TV_ID> \
   -p before \
-  -c "terraform init && terraform validate && terraform plan" \
   --configuration file://atx-exec-config.yaml
 ```
 
@@ -185,6 +181,8 @@ harden at minimum: enforce TLS to the database ([`rds.force_ssl`](https://docs.a
 enable RDS storage encryption, serve the ALB over HTTPS with an ACM certificate
 (requires a domain), rotate the demo database credential into AWS Secrets Manager,
 and review IAM permissions down to least privilege.
+For the walkthrough itself, restrict the ALB security group ingress in `before/main.tf`
+from `0.0.0.0/0` to your own IP before deploying. The agent preserves the value.
 
 ## License
 
