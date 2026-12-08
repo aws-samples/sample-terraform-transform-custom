@@ -40,7 +40,9 @@ layout that does not match the resources present.
    destroying and recreating. See `references/moved-blocks.md`.
 4. **No secrets in source.** Never leave plaintext credentials in `.tf` files.
    Externalize them (input variable marked `sensitive`, or a data source for an
-   existing secret). Do not change the secret's value.
+   existing secret). Do not change the secret's value. Expect the value in the
+   environment as `TF_VAR_<name>`. Never write the value into a `.tfvars` file or
+   any other file: the secret must leave the working tree, not just the `.tf` files.
 5. **No functional drift in tags, names, or settings.** Preserve every resource's
    existing tags, names, and arguments. When introducing `default_tags`, ensure the
    effective set of tags on each resource is unchanged (a no-op plan will catch you).
@@ -74,7 +76,7 @@ layout that does not match the resources present.
    version constraint matching the currently resolved provider major version, and
    move repeated tags to `default_tags` on the provider — verifying the effective
    tag set per resource is unchanged.
-8. **Externalize secrets** per invariant 3.
+8. **Externalize secrets** per invariant 4.
 9. **Final validation.** Run the full build/validation command. The transformation
    is complete when `terraform plan` reports `0 to add, 0 to change, 0 to destroy`.
    Do not apply the plan.
@@ -87,6 +89,9 @@ layout that does not match the resources present.
   so per-resource tags match the original exactly.
 - **Plan shows attribute changes** → you altered an argument value during
   refactoring; restore the original value.
+- **Plan fails with "No value for required variable"** → the secret's value must
+  be supplied as `TF_VAR_<name>` in the environment. Do not create a `.tfvars`
+  file to work around it. Report the missing variable instead.
 - **`terraform validate` errors** → fix references; module input/output wiring is
   the usual cause after extraction.
 - If you cannot reach a no-op plan for a specific resource, do **not** force it.

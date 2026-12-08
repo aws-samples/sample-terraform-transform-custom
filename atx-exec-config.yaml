@@ -1,4 +1,12 @@
-buildCommand: terraform init && terraform validate && terraform plan
+# The build command is the gate. terraform plan succeeds whatever the plan says;
+# the jq check fails the build on any action other than a no-op. Address moves
+# are no-ops, so a correct refactor passes. tfplan holds every variable value,
+# including the password, and is gitignored.
+buildCommand: >-
+  terraform init -input=false && terraform validate &&
+  terraform plan -input=false -out=tfplan &&
+  terraform show -json tfplan |
+  jq -e '[.resource_changes[]?.change.actions[]] | all(. == "no-op")'
 additionalPlanContext: |
   Modernize this Terraform configuration into a clean, modular structure that
   follows our organization's standards, without changing any deployed
@@ -10,6 +18,8 @@ additionalPlanContext: |
   for tags common across resources while keeping each resource's effective tag set
   unchanged. Pin providers with a required_providers version constraint matching
   the version already resolved in the lock file. Externalize any plaintext secrets
-  into sensitive variables without changing their values. Emit a moved block for
-  every resource whose address changes. The transformation is complete only when
-  terraform plan reports "No changes".
+  into sensitive variables without changing their values, read their values from
+  TF_VAR_ environment variables, and never write them to a file. Emit a moved
+  block for every resource whose address changes. The transformation is complete only when
+  terraform plan reports 0 to add, 0 to change, 0 to destroy. Lines reading
+  "has moved to" are expected. Do not apply the plan.

@@ -11,6 +11,10 @@ crash.*.log
 # Variable files may hold secrets
 *.tfvars
 *.tfvars.json
+
+# Saved plan files hold every variable value, including secrets
+tfplan
+*.tfplan
 override.tf
 override.tf.json
 *_override.tf
