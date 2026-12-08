@@ -14,7 +14,8 @@ Companion sample for the AWS blog post
 transformation definition that refactors a flat, single-file Terraform
 configuration into typed, modular HCL — **without changing any deployed
 infrastructure**. Correctness is proven mechanically: after the refactor,
-`terraform plan` reports `No changes`.
+`terraform plan` reports `0 to add, 0 to change, 0 to destroy`, with `has moved to`
+lines expected.
 
 The example stack is a three-tier web application: an Application Load Balancer
 (ALB) routing to Amazon ECS on AWS Fargate, backed by Amazon RDS, across two
@@ -55,8 +56,8 @@ Internet
    deployed configuration and using `atx-exec-config.yaml`. The agent reads the
    definition in `terraform-flat-to-modular/`, refactors the code, and runs the
    `buildCommand` repeatedly as its acceptance gate.
-3. **Validate** that the refactor changed only the code: `terraform plan` still
-   reports `No changes` (0 to add, 0 to change, 0 to destroy). That no-op plan is
+3. **Validate** that the refactor changed only the code: `terraform plan` shows
+   `has moved to` lines and reports `0 to add, 0 to change, 0 to destroy`. That is
    the machine-checkable proof that the deployed infrastructure was preserved.
 
 The key idea: `terraform plan` reconciles your HCL against the state file and the
@@ -117,9 +118,10 @@ atx custom def exec -n terraform-flat-to-modular \
 ```
 
 Replace `<TV_ID>` with the version id that `save-draft` prints. (A published
-definition runs by name with no `--tv`.) The `-c` build command is the agent's
-acceptance gate: it runs after every change and the transformation is done only
-when `terraform plan` reports `No changes`. The agent reads the definition, refactors
+definition runs by name with no `--tv`.) The `buildCommand` in
+`atx-exec-config.yaml` is the agent's acceptance gate: it runs after every change
+and the transformation is done only when `terraform plan` reports `0 to add, 0 to
+change, 0 to destroy`. The agent reads the definition, refactors
 the code in place, and re-runs the build command until `terraform plan` is a
 no-op. The `after/` directory in this repo is an example of the output you can
 expect: a thin root module plus the `network`, `alb`, `compute`, and `data`
@@ -138,7 +140,7 @@ plan the value must match the one already in state.
 cd after          # or the in-place config the transform just rewrote
 export TF_VAR_db_password='<same value used when you deployed before/>'
 terraform init
-terraform plan    # expected: No changes. 0 to add, 0 to change, 0 to destroy.
+terraform plan    # expected: "has moved to" lines, then 0 to add, 0 to change, 0 to destroy.
 cd ..
 ```
 
@@ -150,11 +152,12 @@ The demo deploys billable resources. When you are done, destroy them from the
 configuration that owns the state:
 
 ```bash
+cd before
 terraform destroy
 ```
 
-The refactored code manages the same resources as the original, so destroying
-from either `before/` or `after/` removes the stack once, not twice.
+The transformation runs in `before/`, so the state stays there. If you ran it in
+another directory, destroy from that directory instead.
 
 The full, step-by-step walkthrough — authoring the definition, running it, and
 reading the results — is in the blog post:

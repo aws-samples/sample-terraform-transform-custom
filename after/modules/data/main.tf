@@ -55,8 +55,8 @@ resource "aws_db_instance" "main" {
   # Demo-only: skip the final snapshot so `terraform destroy` fully removes the
   # short-lived walkthrough stack without leaving billable snapshots behind.
   # For real workloads set this to false so a final snapshot is taken on delete.
-  skip_final_snapshot    = true
-  apply_immediately      = true
+  skip_final_snapshot = true
+  apply_immediately   = true
 
   tags = {
     Name        = "${var.project}-db"
