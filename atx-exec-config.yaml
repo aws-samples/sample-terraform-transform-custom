@@ -17,7 +17,7 @@ additionalPlanContext: |
   using stable, meaningful string keys; avoid count. Apply provider default_tags
   for tags common across resources while keeping each resource's effective tag set
   unchanged. Pin providers with a required_providers version constraint matching
-  the version already resolved in the lock file. Externalize any plaintext secrets
+  the major version already resolved in the lock file. Externalize any plaintext secrets
   into sensitive variables without changing their values, read their values from
   TF_VAR_ environment variables, and never write them to a file. Emit a moved
   block for every resource whose address changes. The transformation is complete only when

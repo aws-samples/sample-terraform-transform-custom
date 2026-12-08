@@ -478,14 +478,14 @@ resource "aws_db_subnet_group" "main" {
 }
 
 resource "aws_db_instance" "main" {
-  identifier             = "three-tier-demo-db"
-  engine                 = "postgres"
-  engine_version         = "16.4"
-  instance_class         = "db.t3.micro"
-  allocated_storage      = 20
-  storage_type           = "gp2"
-  db_name                = "appdb"
-  username               = "appadmin"
+  identifier        = "three-tier-demo-db"
+  engine            = "postgres"
+  engine_version    = "16.4"
+  instance_class    = "db.t3.micro"
+  allocated_storage = 20
+  storage_type      = "gp2"
+  db_name           = "appdb"
+  username          = "appadmin"
   # DELIBERATE ANTI-PATTERN (do not copy): a plaintext credential committed in
   # source, kept here as the teaching example this sample exists to fix. The
   # transformation externalizes it into a sensitive variable (see after/).
